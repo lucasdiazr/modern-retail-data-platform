@@ -1,0 +1,35 @@
+# Local OLTP source for the Modern Retail Data Platform.
+# Brought up via `make up` (or `docker compose up -d`).
+#
+# This Postgres instance simulates the "legacy" e-commerce transactional
+# database that the ELT layer will extract from. A separate `pgvector`
+# service will be added in month 3 for the AI/RAG layer.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: retail_oltp
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-retail}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-retail_oltp}
+      # Force UTC so generated timestamps are unambiguous across machines.
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "${POSTGRES_USER:-retail}" -d "${POSTGRES_DB:-retail_oltp}"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    name: retail_oltp_data
