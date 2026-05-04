@@ -1,0 +1,93 @@
+[project]
+name = "retail-platform"
+version = "0.1.0"
+description = "Modern Retail Data Platform — synthetic e-commerce data platform showcasing legacy-to-modern migration with multi-layer warehouse design and AI-augmented operations."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = { file = "LICENSE" }
+authors = [{ name = "Lucas Diaz Ruarte", email = "lucasdiazruarte@gmail.com" }]
+keywords = [
+    "data-engineering",
+    "snowflake",
+    "dbt",
+    "elt",
+    "kimball",
+    "mcp",
+    "rag",
+    "ai-agents",
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Database",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "ruff>=0.6.9",
+    "black>=24.10.0",
+    "pytest>=8.3.0",
+    "pre-commit>=3.8.0",
+]
+
+# ---------------------------------------------------------------------------
+# Ruff — linting only. Formatting is delegated to Black to keep tools
+# single-purpose and reduce noise in pre-commit output.
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [
+    "dbt/target",
+    "dbt/dbt_packages",
+    "dbt/logs",
+    "data",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "UP",   # pyupgrade
+    "SIM",  # flake8-simplify
+    "RUF",  # ruff-specific rules
+]
+ignore = [
+    "E501",  # line too long — Black manages this
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["retail_platform"]
+
+# ---------------------------------------------------------------------------
+# Black — sole formatter.
+# ---------------------------------------------------------------------------
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+# ---------------------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "-q",
+    "--strict-markers",
+    "--strict-config",
+]
+markers = [
+    "integration: tests that require external services (Postgres, Snowflake)",
+    "slow: tests that take more than a few seconds to run",
+]
