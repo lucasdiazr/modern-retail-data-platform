@@ -83,8 +83,11 @@ docker-compose.override.yml
 
 # --- IDEs & editors ---
 .idea/
-.vscode/
-!.vscode/settings.json.example
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.vscode/*.local.json
+.vscode/launch.json
 *.swp
 *.swo
 *~
